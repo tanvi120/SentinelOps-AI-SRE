@@ -215,7 +215,7 @@ The backend suite lives in `tests/` (pytest). Database-backed tests (concurrency
 Missing or unsafe settings make the database tests error before any connection is opened. If the settings are valid but no server is reachable on that port, the database tests are skipped. Start an isolated PostgreSQL instance on another port (for example 25432) and run:
 
 ```bash
-pip install -r requirements.txt pytest
+pip install -r requirements.txt -r requirements-dev.txt
 export TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=25432 TEST_DB_USER=postgres TEST_DB_NAME=sentinelops_test  # TEST_DB_PASSWORD optional
 python -m pytest
 ```
@@ -229,6 +229,17 @@ python test_olostep.py               # needs OLOSTEP_API_KEY
 python test_gemini.py                # needs GEMINI_API_KEY
 python -m database.test_connection   # needs PostgreSQL
 ```
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`, with read-only repository permissions and no secrets.
+
+| Job | What it runs |
+|---|---|
+| Backend (Python 3.12) | `pip install -r requirements.txt -r requirements-dev.txt`, byte-compile, then (1) the **offline** tests: `tests/test_db_safety.py`, `tests/test_url_security.py` and the two Alembic chain checks in `tests/test_migrations.py`, with `TEST_DB_*` blanked so they cannot reach any database; (2) a readiness check that **fails** if the database service is unreachable; (3) the **full** suite against a database. The run fails if any test is skipped. |
+| Frontend (Node 22; `package.json` requires 20.19 or newer) | `npm ci`, `npm run typecheck`, `npm test` (Vitest), `npm run build` |
+
+The database-backed tests run against a disposable `postgres:16` service container that exists only for the CI job. It listens on port `25432` bound to `127.0.0.1` (`PGPORT=25432`, so the server itself never uses 5432, which `tests/db_safety.py` verifies through `inet_server_port()`), and the tests use the database `sentinelops_test`. The `TEST_DB_*` values in the workflow are dummy CI-only values. The same safety rules as above still apply in CI: nothing is bypassed, and the database is dropped and recreated only on that container. The workflow never touches a real or local database.
 
 ## Research data
 

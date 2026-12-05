@@ -1,0 +1,3 @@
+# Test-only tooling for local runs and CI. Application dependencies live in requirements.txt.
+# Install both:  pip install -r requirements.txt -r requirements-dev.txt
+pytest==9.2.0
