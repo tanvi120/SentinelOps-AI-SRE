@@ -263,13 +263,13 @@ The database-backed tests run against a disposable `postgres:16` service contain
 
 ## Team
 
-### Siddhesh — Lead Developer
+### Siddhesh — Developer
 - Backend development and system implementation
 - AI-powered root cause analysis
 - Incident monitoring and remediation workflows
 - Testing, debugging and deployment
 
-### Tanvi — Co-Developer
+### Tanvi — Developer
 - System architecture and technical planning
 - Data engineering and database design
 - Integration strategy
